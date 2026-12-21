@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>คำนวณค่างวดรถ - Summit Capital Leasing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #ffffff;
+      --ink: #0f172a;
+      --mute: #475569;
+      --line: rgba(29, 78, 216, 0.16);
+      --glass-bg: rgba(255, 255, 255, 0.96);
+      --glass-strong: rgba(239, 246, 255, 0.96);
+      --acc: #1d4ed8;
+      --acc-deep: #1e3a8a;
+      --acc-soft: rgba(219, 234, 254, 0.72);
+      --acc-border: rgba(29, 78, 216, 0.35);
+      --gold: #eab308;
+      --gold-deep: #1d4ed8;
+      --loan-orange: #ea580c;
+      --bad: #dc2626;
+      --shadow-glass:
+        0 14px 28px -14px rgba(30, 58, 138, 0.18),
+        0 4px 12px -4px rgba(15, 23, 42, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      min-height: 100dvh;
+      line-height: 1.38;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+      background-color: #ffffff;
+      background-image:
+        radial-gradient(circle at 12% 6%, rgba(29, 78, 216, 0.09), transparent 44%),
+        radial-gradient(circle at 90% 10%, rgba(59, 130, 246, 0.06), transparent 42%),
+        linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      padding: calc(44px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    /* แถบเวอร์ชันคงที่ด้านบนสุด */
+    .version-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      padding-top: env(safe-area-inset-top);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      border-bottom: 1px solid rgba(29, 78, 216, 0.14);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      text-align: center;
+    }
+
+    .version-bar span {
+      display: inline-block;
+      padding: 5px 12px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--acc-deep);
+    }
+
+    main {
+      width: 100%;
+      max-width: 402px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.36rem;
+      font-weight: 800;
+      color: var(--acc-deep);
+      margin-bottom: 10px;
+      line-height: 1.22;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+
+    .brand {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--gold-deep);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--mute);
+      margin-top: 2px;
+    }
+
+    .card {
+      border-radius: 22px;
+      margin-bottom: 10px;
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-glass);
+    }
+
+    /* การ์ดที่ 1: Liquid Glass โทนน้ำเงินเข้มตัดขอบเหลืองทอง */
+    .card-top {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(
+        160deg,
+        rgba(30, 58, 138, 0.94) 0%,
+        rgba(29, 78, 216, 0.9) 58%,
+        rgba(15, 23, 42, 0.95) 100%
+      );
+      padding: 13px 14px 11px;
+      color: #ffffff;
+      border-top: 3px solid #facc15;
+      border-color: rgba(253, 224, 71, 0.65);
+      box-shadow:
+        0 20px 38px -14px rgba(30, 58, 138, 0.45),
+        inset 0 1.5px 0 rgba(254, 240, 138, 0.45),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .card-top::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        120deg,
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(255, 255, 255, 0.04) 38%,
+        transparent 70%
+      );
+    }
+
+    .fld {
+      display: grid;
+      grid-template-columns: 108px 1fr;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 0;
+    }
+
+    .card-top label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #e0f2fe;
+    }
+
+    /* ฟอนต์อย่างน้อย 16px เพื่อป้องกัน iOS auto-zoom */
+    .card-top input {
+      width: 100%;
+      padding: 7px 12px;
+      border: 1px solid rgba(147, 197, 253, 0.72);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--acc-deep);
+      text-align: right;
+      font-weight: 700;
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      box-shadow:
+        inset 0 2px 4px rgba(15, 23, 42, 0.08),
+        0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .card-top input:focus {
+      background: #ffffff;
+      border-color: #facc15;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.42);
+    }
+
+    .hint {
+      text-align: right;
+      margin: -2px 0 4px;
+      min-height: 1.35em;
+    }
+
+    .hint span {
+      display: inline-block;
+      background: #fef08a;
+      color: var(--acc-deep);
+      border: 1px solid rgba(234, 179, 8, 0.85);
+      border-radius: 999px;
+      padding: 1px 9px;
+      font-weight: 800;
+      font-size: 0.72rem;
+    }
+
+    .fld-total {
+      border-top: 1px dashed rgba(191, 219, 254, 0.42);
+      padding-top: 8px;
+      margin-top: 7px;
+    }
+
+    /* คงตัวเลขยอดจัดคงเหลือเป็นสีส้ม #ea580c */
+    #loan {
+      background: #ffffff;
+      border: 1.5px solid rgba(250, 204, 21, 0.78);
+      color: var(--loan-orange);
+      font-weight: 800;
+      font-size: 1.15rem;
+      box-shadow:
+        0 8px 20px -6px rgba(15, 23, 42, 0.34),
+        inset 0 1px 0 #ffffff;
+      cursor: default;
+    }
+
+    #loan:focus {
+      border-color: #facc15;
+      box-shadow:
+        0 8px 20px -6px rgba(15, 23, 42, 0.34),
+        inset 0 1px 0 #ffffff;
+    }
+
+    .err {
+      color: #fecaca;
+      min-height: 1.1em;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    /* การ์ดที่ 2: รายการค่างวดแบบ Liquid Glass โทนน้ำเงิน-เหลือง */
+    .card-opts {
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    .opt {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px 12px;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid rgba(29, 78, 216, 0.18);
+      border-left: 4px solid var(--acc);
+      border-radius: 18px;
+      padding: 11px 13px;
+      box-shadow: var(--shadow-glass);
+    }
+
+    /* ดรอปสีชุดกล่อง 18, 24, 30 งวดให้ซอฟต์ลงและแยกชั้นความเด่นจากชุด 36-48 งวด */
+    .opt-18,
+    .opt-24,
+    .opt-30 {
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      border-color: rgba(100, 116, 139, 0.24);
+      border-left-color: #64748b;
+      box-shadow:
+        0 8px 18px -12px rgba(15, 23, 42, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .opt-18 .main-line input.n,
+    .opt-24 .main-line input.n,
+    .opt-30 .main-line input.n {
+      background: linear-gradient(180deg, #475569 0%, #334155 100%);
+      border-color: rgba(148, 163, 184, 0.65);
+      box-shadow: 0 4px 10px -4px rgba(15, 23, 42, 0.25);
+    }
+
+    .opt-18 .main-line input.pm,
+    .opt-24 .main-line input.pm,
+    .opt-30 .main-line input.pm {
+      color: #334155;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border-color: rgba(100, 116, 139, 0.35);
+      box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.12);
+    }
+
+    .opt-18 .rate-box .r,
+    .opt-24 .rate-box .r,
+    .opt-30 .rate-box .r {
+      color: #475569;
+      background: #e2e8f0;
+      border-color: rgba(100, 116, 139, 0.32);
+    }
+
+    .opt-18 .sub,
+    .opt-24 .sub,
+    .opt-30 .sub {
+      color: #64748b;
+      border-top-color: rgba(100, 116, 139, 0.18);
+    }
+
+    .opt-18 .sub .t,
+    .opt-24 .sub .t,
+    .opt-30 .sub .t {
+      color: #334155;
+    }
+
+    .main-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .times {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--acc-deep);
+      line-height: 1;
+      text-align: center;
+    }
+
+    .main-line input.n {
+      width: 54px;
+      min-height: 42px;
+      padding: 4px 6px;
+      text-align: center;
+      font-size: 1.16rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(180deg, #1e3a8a 0%, #1d4ed8 100%);
+      border: 1.5px solid rgba(147, 197, 253, 0.75);
+      border-radius: 12px;
+      box-shadow:
+        0 6px 14px -4px rgba(30, 58, 138, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .main-line input.pm {
+      width: 146px;
+      min-height: 46px;
+      padding: 5px 11px;
+      text-align: right;
+      font-size: 1.42rem;
+      font-weight: 800;
+      color: var(--acc-deep);
+      background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+      border: 1.5px solid rgba(29, 78, 216, 0.48);
+      border-radius: 14px;
+      box-shadow:
+        0 10px 22px -6px rgba(30, 58, 138, 0.20),
+        inset 0 1px 0 #ffffff;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .rate-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .rate-box .r {
+      width: 58px;
+      min-height: 24px;
+      padding: 1px 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--acc-deep);
+      background: var(--glass-strong);
+      border: 1px solid rgba(29, 78, 216, 0.28);
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .rate-box span {
+      color: var(--mute);
+      font-size: 0.64rem;
+      white-space: nowrap;
+    }
+
+    .sub {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 0.68rem;
+      color: var(--mute);
+      padding-top: 6px;
+      border-top: 1px dashed rgba(29, 78, 216, 0.16);
+    }
+
+    .sub .t {
+      font-weight: 700;
+      color: var(--acc-deep);
+    }
+
+    .mute {
+      color: var(--mute);
+      font-size: 0.76rem;
+      text-align: center;
+      margin: 12px 4px 4px;
+    }
+
+    /* สวิตช์แสดง 48 งวด */
+    .toggle-48 {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--bad);
+      margin: 2px 4px 0;
+      padding: 4px 2px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-48 input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--bad);
+      cursor: pointer;
+    }
+
+    .opt-48.is-hidden {
+      opacity: 0.24;
+      filter: grayscale(0.75) blur(0.6px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, filter 0.25s ease;
+    }
+
+    .opt-48 {
+      transition: opacity 0.25s ease, filter 0.25s ease;
+    }
+  </style>
+</head>
+<body>
+  <!-- แถบเวอร์ชันคงที่ด้านบน -->
+  <header class="version-bar" aria-label="ข้อมูลเวอร์ชัน">
+    <span>update 1.012027 by Chayanon.m</span>
+  </header>
+
+  <main>
+    <!-- หัวข้อใหญ่ -->
+    <h1>
+      <span class="brand">Summit Capital Leasing</span>
+      คำนวณค่างวดรถ
+      <span class="subtitle">อัตราดอกเบี้ยคงที่ (Flat Rate)</span>
+    </h1>
+
+    <!-- การ์ดที่ 1: ข้อมูลราคา เงินดาวน์ และยอดจัด -->
+    <section class="card card-top" aria-label="ข้อมูลราคาไฟแนนซ์">
+      <div class="fld">
+        <label for="price">ราคาไฟแนนซ์</label>
+        <input id="price" type="text" inputmode="decimal" placeholder="0" value="88,700">
+      </div>
+      <div class="fld">
+        <label for="down">วางดาวน์</label>
+        <input id="down" type="text" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="hint" id="dpct"></div>
+      <div class="fld fld-total">
+        <label for="loan">ยอดจัดคงเหลือ</label>
+        <input id="loan" type="text" inputmode="decimal" placeholder="0" value="88,700" readonly tabindex="-1">
+      </div>
+      <div class="err" id="err" role="alert"></div>
+    </section>
+
+    <!-- การ์ดที่ 2: ตารางค่างวด -->
+    <section class="card card-opts" id="opts" aria-label="ตารางเปรียบเทียบค่างวด"></section>
+
+    <!-- ข้อความหมายเหตุ -->
+    <p class="mute">
+      ดอกเบี้ยคงที่ (Flat) เป็นเปอร์เซ็นต์ต่อเดือน คำนวณค่างวด ดอกเบี้ยรวม และยอดผ่อนรวมให้อัตโนมัติตามยอดจัดคงเหลือ
+    </p>
+  </main>
+
+  <script>
+    // ฟังก์ชันช่วยเหลือสำหรับดึง Element และแปลงค่าตัวเลข
+    const $ = id => document.getElementById(id);
+    const val = el => parseFloat(String(el.value).replace(/,/g, "")) || 0;
+    const num = id => val($(id));
+    const fmtN = n => Math.round(n).toLocaleString("en-US");
+    const f0 = n => Math.round(n).toLocaleString("en-US");
+
+    // ข้อมูลเริ่มต้น [จำนวนงวด, ดอกเบี้ยต่อเดือน (%)]
+    const DEF = [
+      [18, 1.06],
+      [24, 1.07],
+      [30, 1.08],
+      [36, 1.09],
+      [42, 1.10],
+      [48, 1.12]
+    ];
+
+    const opts = $("opts");
+
+    // สร้างแถวตารางค่างวด (ล็อกช่องไม่ให้แก้ไขด้วย readonly และ tabindex="-1")
+    DEF.forEach(([n, r]) => {
+      if (n === 48) {
+        const tg = document.createElement("label");
+        tg.className = "toggle-48";
+        tg.innerHTML = '<input type="checkbox" id="show48"> แสดง 48 งวด';
+        opts.append(tg);
+      }
+
+      const d = document.createElement("div");
+      d.className = "opt opt-" + n + (n === 48 ? " is-hidden" : "");
+      d.innerHTML =
+        '<div class="main-line">' +
+          '<input class="n" type="text" readonly tabindex="-1" aria-label="จำนวนงวด">' +
+          '<span class="times">×</span>' +
+          '<input class="pm" type="text" readonly tabindex="-1" aria-label="ค่างวดต่อเดือน" placeholder="0">' +
+        '</div>' +
+        '<div class="rate-box">' +
+          '<input class="r" type="text" readonly tabindex="-1" aria-label="ดอกเบี้ยต่อเดือน (%)">' +
+          '<span>ต่อเดือน</span>' +
+        '</div>' +
+        '<div class="sub">' +
+          '<span class="i"></span>' +
+          '<span class="t"></span>' +
+        '</div>';
+      d.querySelector(".n").value = n;
+      d.querySelector(".r").value = r.toFixed(2) + "%";
+      opts.append(d);
+    });
+
+    // สลับการแสดงผลแถว 48 งวดเมื่อติ๊กถูก
+    const show48 = $("show48");
+    const opt48 = document.querySelector(".opt-48");
+    if (show48 && opt48) {
+      show48.addEventListener("change", () => {
+        opt48.classList.toggle("is-hidden", !show48.checked);
+      });
+    }
+
+    const rows = [...document.querySelectorAll(".opt")];
+
+    // ใส่เครื่องหมายจุลภาค (comma) อัตโนมัติขณะพิมพ์ โดยรักษาตำแหน่งเคอร์เซอร์
+    function fmtIn(el) {
+      try {
+        const raw = el.value;
+        const pos = el.selectionStart == null ? raw.length : el.selectionStart;
+        const before = raw.slice(0, pos).replace(/[^0-9.]/g, "").length;
+        const parts = raw.replace(/[^0-9.]/g, "").split(".");
+        const ip = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        const s = parts.length > 1 ? ip + "." + parts.slice(1).join("").slice(0, 2) : ip;
+        el.value = s;
+        let c = 0, i = 0;
+        for (; i < s.length && c < before; i++) {
+          if (/[0-9.]/.test(s[i])) c++;
+        }
+        el.setSelectionRange(i, i);
+      } catch (e) {}
+    }
+
+    // ล้างสถานะการแก้ไขค่างวดเองเมื่อมีการเปลี่ยนราคา/ดาวน์/ยอดจัด
+    function clearManual() {
+      rows.forEach(o => delete o.dataset.manual);
+    }
+
+    // ฟังก์ชันหลักในการคำนวณค่างวด ดอกเบี้ยรวม และยอดผ่อนรวม
+    function calc() {
+      try {
+        const p = num("price");
+        const dn = num("down");
+        const L = num("loan");
+
+        $("dpct").innerHTML = p > 0 && dn > 0 ? "<span>" + (dn / p * 100).toFixed(2) + "%</span>" : "";
+
+        let msg = "";
+        if (dn < 0 || p < 0) msg = "ตัวเลขต้องไม่ติดลบ";
+        else if (p > 0 && L <= 0) msg = "ยอดจัดต้องมากกว่า 0 ลดเงินดาวน์ลง";
+        $("err").textContent = msg;
+
+        const ok = L > 0 && !msg;
+
+        rows.forEach(o => {
+          const n = Math.floor(val(o.querySelector(".n")));
+          const r = val(o.querySelector(".r"));
+          const pm = o.querySelector(".pm");
+          const i = o.querySelector(".i");
+          const t = o.querySelector(".t");
+
+          if (!ok || n <= 0) {
+            if (!o.dataset.manual) pm.value = "";
+            i.textContent = "";
+            t.textContent = "";
+            return;
+          }
+
+          let P;
+          if (o.dataset.manual) {
+            P = val(pm);
+          } else {
+            // สูตรคำนวณดอกเบี้ยคงที่ (Flat Rate) ปัดเศษลง
+            P = (L + L * (r / 100) * n) / n;
+            P = Math.floor(P + 1e-9);
+            pm.value = fmtN(P);
+          }
+
+          if (!(P > 0)) {
+            i.textContent = "";
+            t.textContent = "";
+            return;
+          }
+
+          const tot = P * n;
+          i.textContent = "เงินต้น " + f0(L) + " + " + f0(tot - L) + " ดอกเบี้ย = ";
+          t.textContent = "ผ่อนรวม " + f0(tot) + " บาท";
+        });
+      } catch (e) {
+        $("err").textContent = "เกิดข้อผิดพลาดในการคำนวณ";
+      }
+    }
+
+    // ผูก Event Listener กับช่องราคาไฟแนนซ์ และวางดาวน์
+    $("price").oninput = () => {
+      fmtIn($("price"));
+      $("loan").value = num("price") || num("down") ? fmtN(num("price") - num("down")) : "";
+      clearManual();
+      calc();
+    };
+
+    $("down").oninput = () => {
+      fmtIn($("down"));
+      $("loan").value = num("price") || num("down") ? fmtN(num("price") - num("down")) : "";
+      clearManual();
+      calc();
+    };
+
+    // คำนวณครั้งแรกเมื่อโหลดหน้าเว็บ
+    calc();
+  </script>
+</body>
+</html>
