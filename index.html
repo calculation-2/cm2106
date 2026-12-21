@@ -331,15 +331,23 @@
     .main-line {
       display: flex;
       align-items: center;
+      justify-content: flex-start;
       gap: 6px;
+      padding-left: 4px;
     }
 
     .times {
-      font-size: 1.05rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.82rem;
       font-weight: 800;
       color: var(--acc-deep);
       line-height: 1;
       text-align: center;
+      min-width: 18px;
+      height: 46px;
+      transform: translateY(-2px);
     }
 
     .main-line input.n {
@@ -361,10 +369,10 @@
     }
 
     .main-line input.pm {
-      width: 146px;
+      width: 112px;
       min-height: 46px;
-      padding: 5px 11px;
-      text-align: right;
+      padding: 5px 8px;
+      text-align: center;
       font-size: 1.42rem;
       font-weight: 800;
       color: var(--acc-deep);
