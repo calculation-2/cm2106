@@ -127,7 +127,7 @@
         linear-gradient(340deg, #172554 0%, #1e3a8a 26%, #2563eb 50%, #1e3a8a 74%, #172554 100%);
       backdrop-filter: blur(32px) saturate(210%);
       -webkit-backdrop-filter: blur(32px) saturate(210%);
-      padding: 16px;
+      padding: 13px 15px;
       color: #ffffff;
       border: 1.5px solid #d4af37;
       box-shadow:
@@ -157,7 +157,7 @@
       grid-template-columns: 118px 1fr;
       align-items: center;
       gap: 10px;
-      margin: 8px 0;
+      margin: 6px 0;
     }
 
     .fld:first-of-type {
@@ -172,7 +172,7 @@
 
     .card-top input {
       width: 100%;
-      padding: 8px 12px;
+      padding: 6px 12px;
       border: 1px solid rgba(147, 197, 253, 0.72);
       border-radius: 13px;
       background: rgba(255, 255, 255, 0.96);
@@ -198,8 +198,8 @@
 
     .hint {
       text-align: right;
-      margin: 0 0 6px;
-      min-height: 1.25em;
+      margin: 0 0 4px;
+      min-height: 1.1em;
     }
 
     .hint span {
@@ -219,8 +219,8 @@
 
     .fld-total {
       border-top: 1px dashed rgba(191, 219, 254, 0.42);
-      padding-top: 10px;
-      margin-top: 6px;
+      padding-top: 8px;
+      margin-top: 4px;
       margin-bottom: 0;
     }
 
@@ -259,7 +259,7 @@
     .card-actions {
       display: flex;
       justify-content: flex-end;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     .btn-clear {
@@ -579,13 +579,13 @@
       overflow: hidden;
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
-      gap: 8px 12px;
+      gap: 6px 12px;
       align-items: center;
       background: #ffffff;
       border: 1px solid rgba(29, 78, 216, 0.18);
       border-left: 4px solid var(--acc);
       border-radius: 18px;
-      padding: 11px 13px;
+      padding: 9px 13px;
       box-shadow: var(--shadow-glass);
     }
 
@@ -656,14 +656,14 @@
       line-height: 1;
       text-align: center;
       min-width: 18px;
-      height: 46px;
+      height: 41px;
       transform: translateY(-2px);
     }
 
     .main-line input.n {
       width: 54px;
-      min-height: 42px;
-      padding: 4px 6px;
+      min-height: 38px;
+      padding: 3px 6px;
       text-align: center;
       font-size: 1.16rem;
       font-weight: 800;
@@ -680,8 +680,8 @@
 
     .main-line input.pm {
       width: 112px;
-      min-height: 46px;
-      padding: 5px 8px;
+      min-height: 41px;
+      padding: 4px 8px;
       text-align: center;
       font-size: 1.42rem;
       font-weight: 800;
@@ -733,7 +733,7 @@
       gap: 4px;
       font-size: 0.68rem;
       color: var(--mute);
-      padding-top: 6px;
+      padding-top: 4px;
       border-top: 1px dashed rgba(29, 78, 216, 0.16);
     }
 
@@ -780,6 +780,16 @@
     .opt-48 {
       transition: opacity 0.25s ease, filter 0.25s ease;
     }
+
+    .card-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
   </style>
 </head>
 <body>
@@ -795,7 +805,7 @@
     </h1>
 
     <div class="mode-switch" role="tablist" aria-label="เลือกโหมดการคำนวณ">
-      <button type="button" class="mode-btn active" id="tabSingle" role="tab" aria-selected="true">คำนวณเดี่ยว</button>
+      <button type="button" class="mode-btn active" id="tabSingle" role="tab" aria-selected="true">ตารางเดี่ยว</button>
       <button type="button" class="mode-btn" id="tabCompare" role="tab" aria-selected="false">ตารางคู่เทียบ</button>
     </div>
 
@@ -820,7 +830,7 @@
         </div>
       </section>
 
-      <section class="card card-opts" id="opts" aria-label="ตารางเปรียบเทียบค่างวด"></section>
+      <section class="card-opts" id="opts" aria-label="ตารางเปรียบเทียบค่างวด"></section>
     </div>
 
     <div id="compareView" class="is-mode-hidden" aria-label="โหมดตารางคู่เทียบ">
