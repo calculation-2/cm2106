@@ -203,7 +203,7 @@
     }
 
     .hint span {
-      display: inline-block;
+      display: none;
       background: #fef08a;
       color: var(--acc-deep);
       border: 1px solid rgba(234, 179, 8, 0.85);
@@ -211,6 +211,10 @@
       padding: 1px 10px;
       font-weight: 800;
       font-size: 0.79rem;
+    }
+
+    .hint span.show {
+      display: inline-block;
     }
 
     .fld-total {
@@ -281,16 +285,293 @@
       transform: scale(0.97);
     }
 
-    .card-opts {
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      background: transparent;
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-glass);
+    }
+
+    .mode-btn {
+      appearance: none;
       border: none;
-      box-shadow: none;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
+      background: transparent;
+      color: var(--mute);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(180deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px -4px rgba(30, 58, 138, 0.45);
+    }
+
+    .is-mode-hidden {
+      display: none !important;
+    }
+
+    .cmp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .cmp-col {
+      background: #ffffff;
+      border: 1px solid rgba(29, 78, 216, 0.22);
+      border-top: 3px solid var(--acc);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: var(--shadow-glass);
+    }
+
+    .cmp-col.col-b {
+      border-top-color: var(--bad);
+    }
+
+    .cmp-head {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--acc-deep);
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .cmp-col.col-b .cmp-head {
+      color: #b91c1c;
+    }
+
+    .cmp-field {
+      margin-bottom: 6px;
+      position: relative;
+    }
+
+    .cmp-field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--mute);
+      margin-bottom: 3px;
+      text-align: center;
+    }
+
+    .cmp-down-wrap {
+      position: relative;
+    }
+
+    .cmp-pct-pop {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      right: -10%;
+      background: #fef08a;
+      color: var(--acc-deep);
+      border: 1px solid rgba(234, 179, 8, 0.85);
+      border-radius: 8px;
+      padding: 2px 7px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      line-height: 1.25;
+      box-shadow: 0 3px 8px -2px rgba(30, 58, 138, 0.22);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px) scale(0.9);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      white-space: nowrap;
+      z-index: 5;
+    }
+
+    .cmp-pct-pop::before,
+    .cmp-pct-pop::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-style: solid;
+    }
+
+    .cmp-pct-pop::before {
+      bottom: -6px;
+      border-width: 6px 5px 0 5px;
+      border-color: rgba(234, 179, 8, 0.85) transparent transparent transparent;
+    }
+
+    .cmp-pct-pop::after {
+      bottom: -5px;
+      border-width: 5px 4px 0 4px;
+      border-color: #fef08a transparent transparent transparent;
+    }
+
+    .cmp-pct-pop.is-free,
+    .cmp-col.col-b .cmp-pct-pop.is-free {
+      background: #bbf7d0;
+      color: #14532d;
+      border-color: rgba(22, 163, 74, 0.72);
+    }
+
+    .cmp-pct-pop.is-free::before,
+    .cmp-col.col-b .cmp-pct-pop.is-free::before {
+      border-color: rgba(22, 163, 74, 0.72) transparent transparent transparent;
+    }
+
+    .cmp-pct-pop.is-free::after,
+    .cmp-col.col-b .cmp-pct-pop.is-free::after {
+      border-color: #bbf7d0 transparent transparent transparent;
+    }
+
+    .cmp-pct-pop.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .cmp-pct-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--acc-deep);
+    }
+
+    .cmp-col.col-b .cmp-pct-badge {
+      color: #b91c1c;
+    }
+
+    .cmp-field input {
+      width: 100%;
+      padding: 6px 10px;
+      border: 1px solid rgba(29, 78, 216, 0.3);
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      text-align: right;
+      color: var(--acc-deep);
+      background: #f8fafc;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .cmp-field input:focus {
+      background: #ffffff;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.28);
+    }
+
+    .cmp-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--mute);
+      padding: 5px 11px 0 0;
+      border-top: 1px dashed rgba(29, 78, 216, 0.16);
+      margin-top: 5px;
+    }
+
+    .cmp-meta strong {
+      color: var(--loan-orange);
+      font-size: 0.94rem;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .cmp-meta strong {
+      color: var(--loan-orange);
+      font-size: 0.94rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cmp-table-wrap {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 8px;
+      box-shadow: var(--shadow-glass);
+      overflow-x: auto;
+    }
+
+    .cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cmp-table th {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--mute);
+      padding: 6px 4px;
+      border-bottom: 1.5px solid rgba(29, 78, 216, 0.16);
+      text-align: center;
+    }
+
+    .cmp-table th.th-a { color: var(--acc-deep); }
+    .cmp-table th.th-b { color: #b91c1c; }
+
+    .cmp-table td {
+      padding: 7px 4px;
+      border-bottom: 1px dashed rgba(29, 78, 216, 0.12);
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+      vertical-align: top;
+    }
+
+    .cmp-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .cmp-n {
+      display: inline-block;
+      background: linear-gradient(180deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 2px 7px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .cmp-val {
+      display: block;
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--acc-deep);
+    }
+
+    .cmp-val-b {
+      color: #b91c1c;
+    }
+
+    .cmp-sub {
+      display: block;
+      font-size: 0.64rem;
+      font-weight: 500;
+      color: var(--mute);
+      margin-top: 2px;
+    }
+
+    .cmp-diff {
+      display: block;
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #16a34a;
+    }
+
+    .cmp-diff.is-zero {
+      color: var(--mute);
+      font-weight: 600;
     }
 
     .opt {
@@ -513,27 +794,92 @@
       <span class="subtitle">อัตราดอกเบี้ยคงที่ (Flat Rate)</span>
     </h1>
 
-    <section class="card card-top" aria-label="ข้อมูลราคาไฟแนนซ์">
-      <div class="fld">
-        <label for="price">ราคาไฟแนนซ์</label>
-        <input id="price" type="text" inputmode="decimal" placeholder="0" value="">
-      </div>
-      <div class="fld">
-        <label for="down">วางดาวน์</label>
-        <input id="down" type="text" inputmode="decimal" placeholder="0" value="">
-      </div>
-      <div class="hint" id="dpct"></div>
-      <div class="fld fld-total">
-        <label for="loan">ยอดจัดคงเหลือ</label>
-        <input id="loan" type="text" inputmode="decimal" placeholder="0" value="" readonly tabindex="-1">
-      </div>
-      <div class="err" id="err" role="alert"></div>
-      <div class="card-actions">
-        <button id="clearBtn" class="btn-clear" type="button">ล้างค่า</button>
-      </div>
-    </section>
+    <div class="mode-switch" role="tablist" aria-label="เลือกโหมดการคำนวณ">
+      <button type="button" class="mode-btn active" id="tabSingle" role="tab" aria-selected="true">คำนวณเดี่ยว</button>
+      <button type="button" class="mode-btn" id="tabCompare" role="tab" aria-selected="false">ตารางคู่เทียบ</button>
+    </div>
 
-    <section class="card card-opts" id="opts" aria-label="ตารางเปรียบเทียบค่างวด"></section>
+    <div id="singleView">
+      <section class="card card-top" aria-label="ข้อมูลราคาไฟแนนซ์">
+        <div class="fld">
+          <label for="price">ราคาไฟแนนซ์</label>
+          <input id="price" type="text" inputmode="decimal" placeholder="0" value="">
+        </div>
+        <div class="fld">
+          <label for="down">วางดาวน์</label>
+          <input id="down" type="text" inputmode="decimal" placeholder="0" value="">
+        </div>
+        <div class="hint"><span id="dpct"></span></div>
+        <div class="fld fld-total">
+          <label for="loan">ยอดจัดคงเหลือ</label>
+          <input id="loan" type="text" inputmode="decimal" placeholder="0" value="" readonly tabindex="-1">
+        </div>
+        <div class="err" id="err" role="alert"></div>
+        <div class="card-actions">
+          <button id="clearBtn" class="btn-clear" type="button">ล้างค่า</button>
+        </div>
+      </section>
+
+      <section class="card card-opts" id="opts" aria-label="ตารางเปรียบเทียบค่างวด"></section>
+    </div>
+
+    <div id="compareView" class="is-mode-hidden" aria-label="โหมดตารางคู่เทียบ">
+      <section class="card card-top" style="padding: 12px 14px; margin-bottom: 10px;">
+        <div class="fld" style="margin: 0;">
+          <label for="cmpPrice" style="font-size: 0.94rem;">ราคาไฟแนนซ์</label>
+          <input id="cmpPrice" type="text" inputmode="decimal" placeholder="0" value="">
+        </div>
+      </section>
+
+      <div class="cmp-grid">
+        <div class="cmp-col col-a">
+          <div class="cmp-head">แบบ A</div>
+          <div class="cmp-field">
+            <label for="cmpDownA">วางดาวน์</label>
+            <div class="cmp-down-wrap">
+              <span class="cmp-pct-pop" id="cmpPctA"></span>
+              <input id="cmpDownA" type="text" inputmode="decimal" placeholder="0" value="">
+            </div>
+          </div>
+          <div class="cmp-meta">
+            <span>ยอดจัด</span>
+            <strong id="cmpLoanA">0</strong>
+          </div>
+        </div>
+        <div class="cmp-col col-b">
+          <div class="cmp-head">แบบ B</div>
+          <div class="cmp-field">
+            <label for="cmpDownB">วางดาวน์</label>
+            <div class="cmp-down-wrap">
+              <span class="cmp-pct-pop" id="cmpPctB"></span>
+              <input id="cmpDownB" type="text" inputmode="decimal" placeholder="0" value="">
+            </div>
+          </div>
+          <div class="cmp-meta">
+            <span>ยอดจัด</span>
+            <strong id="cmpLoanB">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="cmp-table-wrap">
+        <table class="cmp-table" aria-label="ตารางเปรียบเทียบค่างวดแบบ A และ B">
+          <thead>
+            <tr>
+              <th>งวด</th>
+              <th class="th-a">แบบ A</th>
+              <th class="th-b">แบบ B</th>
+              <th>ส่วนต่าง</th>
+            </tr>
+          </thead>
+          <tbody id="cmpBody"></tbody>
+        </table>
+        <label class="toggle-48" style="margin-top: 6px;">
+          <input type="checkbox" id="cmpShow48"> แสดง 48 งวด
+        </label>
+      </div>
+    </div>
+
     <p class="mute">ดอกเบี้ยคงที่ (Flat) เป็นเปอร์เซ็นต์ต่อเดือน คำนวณค่างวด ดอกเบี้ยรวม</p>
     <p class="mute" style="margin-top: 2px;">และยอดผ่อนรวมให้อัตโนมัติตามยอดจัดคงเหลือ</p>
   </main>
@@ -633,7 +979,14 @@
         const dn = num("down");
         const L = num("loan");
 
-        $("dpct").innerHTML = p > 0 && dn > 0 ? "<span>" + (dn / p * 100).toFixed(2) + "%</span>" : "";
+        const dpctEl = $("dpct");
+        if (p > 0 && dn > 0) {
+          dpctEl.textContent = (dn / p * 100).toFixed(2) + "%";
+          dpctEl.classList.add("show");
+        } else {
+          dpctEl.textContent = "";
+          dpctEl.classList.remove("show");
+        }
 
         let msg = "";
         if (dn < 0 || p < 0) msg = "ตัวเลขต้องไม่ติดลบ";
@@ -700,14 +1053,120 @@
       $("price").value = "";
       $("down").value = "";
       $("loan").value = "";
-      $("dpct").innerHTML = "";
+      $("dpct").textContent = "";
+      $("dpct").classList.remove("show");
       $("err").textContent = "";
       clearManual();
       calc();
       $("price").focus();
     });
 
+    const tabSingle = $("tabSingle");
+    const tabCompare = $("tabCompare");
+    const singleView = $("singleView");
+    const compareView = $("compareView");
+    const cmpBody = $("cmpBody");
+    const cmpShow48 = $("cmpShow48");
+
+    function calcCompare() {
+      const p = num("cmpPrice");
+      const da = num("cmpDownA");
+      const db = num("cmpDownB");
+      const la = p > 0 ? Math.max(0, Math.round(p - da)) : 0;
+      const lb = p > 0 ? Math.max(0, Math.round(p - db)) : 0;
+      const show48Row = cmpShow48 && cmpShow48.checked;
+
+      $("cmpLoanA").textContent = fmtN(la);
+      $("cmpLoanB").textContent = fmtN(lb);
+
+      const pctA = $("cmpPctA");
+      const pctB = $("cmpPctB");
+      if (pctA) {
+        if (p > 0 && da > 0) {
+          pctA.textContent = (da / p * 100).toFixed(1) + "%";
+          pctA.classList.remove("is-free");
+          pctA.classList.add("show");
+        } else if (p > 0) {
+          pctA.textContent = "ฟรีดาวน์";
+          pctA.classList.add("is-free", "show");
+        } else {
+          pctA.textContent = "";
+          pctA.classList.remove("is-free", "show");
+        }
+      }
+      if (pctB) {
+        if (p > 0 && db > 0) {
+          pctB.textContent = (db / p * 100).toFixed(1) + "%";
+          pctB.classList.remove("is-free");
+          pctB.classList.add("show");
+        } else if (p > 0) {
+          pctB.textContent = "ฟรีดาวน์";
+          pctB.classList.add("is-free", "show");
+        } else {
+          pctB.textContent = "";
+          pctB.classList.remove("is-free", "show");
+        }
+      }
+
+      cmpBody.innerHTML = DEF.filter(([n]) => n !== 48 || show48Row).map(([n, r]) => {
+        const pa = la > 0 ? Math.floor(((la + la * (r / 100) * n) / n) + 1e-9) : 0;
+        const pb = lb > 0 ? Math.floor(((lb + lb * (r / 100) * n) / n) + 1e-9) : 0;
+        const diff = pa > 0 && pb > 0 ? Math.abs(pa - pb) : 0;
+        const totA = pa * n;
+        const totB = pb * n;
+        return (
+          "<tr>" +
+            '<td><span class="cmp-n">' + n + '</span></td>' +
+            '<td><span class="cmp-val">' + (pa > 0 ? fmtN(pa) : "-") + '</span>' +
+              (pa > 0 ? '<span class="cmp-sub">รวม ' + f0(totA) + '</span>' : "") +
+            "</td>" +
+            '<td><span class="cmp-val cmp-val-b">' + (pb > 0 ? fmtN(pb) : "-") + '</span>' +
+              (pb > 0 ? '<span class="cmp-sub">รวม ' + f0(totB) + '</span>' : "") +
+            "</td>" +
+            '<td><span class="cmp-diff' + (diff === 0 ? " is-zero" : "") + '">' +
+              (diff > 0 ? fmtN(diff) : "-") +
+            "</span></td>" +
+          "</tr>"
+        );
+      }).join("");
+    }
+
+    if (cmpShow48) {
+      cmpShow48.addEventListener("change", calcCompare);
+    }
+
+    tabSingle.addEventListener("click", () => {
+      tabSingle.classList.add("active");
+      tabCompare.classList.remove("active");
+      tabSingle.setAttribute("aria-selected", "true");
+      tabCompare.setAttribute("aria-selected", "false");
+      singleView.classList.remove("is-mode-hidden");
+      compareView.classList.add("is-mode-hidden");
+    });
+
+    tabCompare.addEventListener("click", () => {
+      tabCompare.classList.add("active");
+      tabSingle.classList.remove("active");
+      tabCompare.setAttribute("aria-selected", "true");
+      tabSingle.setAttribute("aria-selected", "false");
+      singleView.classList.add("is-mode-hidden");
+      compareView.classList.remove("is-mode-hidden");
+      if (!$("cmpPrice").value && $("price").value) {
+        $("cmpPrice").value = $("price").value;
+        $("cmpDownA").value = $("down").value;
+      }
+      calcCompare();
+    });
+
+    ["cmpPrice", "cmpDownA", "cmpDownB"].forEach(id => {
+      $(id).addEventListener("input", () => {
+        fmtIn($(id));
+        calcCompare();
+      });
+    });
+
     calc();
+    calcCompare();
   </script>
 </body>
 </html>
